@@ -1,0 +1,31 @@
+<!--
+  Active response blocks added to /var/ossec/etc/ossec.conf on the Wazuh manager.
+-->
+<ossec_config>
+
+  <!-- 1) Windows: remove files that VirusTotal flags as malicious.
+       remove-threat.exe is built from the remove-threat.py script of the Wazuh PoC guide with PyInstaller
+       and placed in C:\Program Files (x86)\ossec-agent\active-response\bin -->
+  <command>
+    <name>remove-threat</name>
+    <executable>remove-threat.exe</executable>
+    <timeout_allowed>no</timeout_allowed>
+  </command>
+
+  <active-response>
+    <disabled>no</disabled>
+    <command>remove-threat</command>
+    <location>local</location>
+    <rules_id>87105</rules_id>
+  </active-response>
+
+  <!-- 2) Linux: block the source IP of web attacks against nginx for 60 seconds -->
+  <active-response>
+    <disabled>no</disabled>
+    <command>firewall-drop</command>
+    <location>local</location>
+    <rules_id>31103,31104,31105,31106,31171</rules_id>
+    <timeout>60</timeout>
+  </active-response>
+
+</ossec_config>
