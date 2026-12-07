@@ -1,0 +1,18 @@
+<!--
+  Added to /var/ossec/etc/ossec.conf on the Linux (Ubuntu) agent, then: systemctl restart wazuh-agent
+-->
+<ossec_config>
+
+  <!-- SSH authentication events (used for the AbuseIPDB use case) -->
+  <localfile>
+    <log_format>syslog</log_format>
+    <location>/var/log/auth.log</location>
+  </localfile>
+
+  <!-- nginx access log (used for the firewall-drop use case) -->
+  <localfile>
+    <log_format>syslog</log_format>
+    <location>/var/log/nginx/access.log</location>
+  </localfile>
+
+</ossec_config>
