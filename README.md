@@ -19,7 +19,8 @@ Automated threat detection and response with Wazuh XDR/SIEM and external threat 
 1. **FIM:** `syscheck` monitors `C:\Users\Administrator\Downloads` in real time ([config/agent-windows_machine.conf](config/agent-windows_machine.conf)).
 2. **Integration:** when FIM reports a new or changed file, the manager sends the file hash to VirusTotal ([config/manager-integrations.xml](config/manager-integrations.xml)).
 3. **Test:** the standard EICAR anti-malware test string was saved as `fullControl.txt` in the monitored folder.
-4. **Result:** VirusTotal flagged the file with **62 of 67** engines, and the `remove-threat` active response deleted it from the endpoint.
+4. **Active response:** `remove-threat.py` was compiled to `remove-threat.exe` with PyInstaller on the Windows agent and triggered on rule 87105 (VirusTotal: file is malicious); rules 100092 / 100093 in [rules/local_rules.xml](rules/local_rules.xml) log whether the removal succeeded.
+5. **Result:** VirusTotal flagged the file with **62 of 67** engines, and the `remove-threat` active response deleted it from the endpoint.
 
 ![VirusTotal detection](docs/screenshots/virustotal-detection-62-of-67.jpg)
 
@@ -32,13 +33,24 @@ Automated threat detection and response with Wazuh XDR/SIEM and external threat 
 
 ![AbuseIPDB alerts](docs/screenshots/abuseipdb-ssh-alerts.jpg)
 
+## Use case 3: Blocking web attacks with firewall-drop (Linux)
+
+1. nginx was installed on the Ubuntu agent and its `access.log` was added to the agent's log collection ([config/agent-linux-localfiles.xml](config/agent-linux-localfiles.xml)).
+2. A test XSS request (`/<script>alert("...")</script>`) was sent to the web server; Wazuh's built-in web attack rules raised alerts.
+3. The `firewall-drop` active response blocks the source IP for 60 seconds on rules 31103, 31104, 31105, 31106 and 31171 ([config/manager-active-response.xml](config/manager-active-response.xml)).
+4. **Result:** from the Kali attacker machine, both ping and the web page stopped responding, and access came back after the 60-second timeout.
+
 ## Repository contents
 
 ```
 config/
   manager-integrations.xml      # VirusTotal + AbuseIPDB <integration> blocks (ossec.conf of the manager)
+  manager-active-response.xml   # remove-threat (Windows) and firewall-drop (Linux) active responses
   agent-windows_machine.conf    # FIM for the Windows agent group
   agent-linux_machine.conf      # FIM for the Linux agent group
+  agent-linux-localfiles.xml    # auth.log and nginx access.log collection on the Ubuntu agent
+rules/
+  local_rules.xml               # rules 100092 / 100093: result of the remove-threat active response
 docs/
   Wazuh_Active_Response_Presentation.pdf   # capstone slides (keys and personal data blurred)
   screenshots/
@@ -55,7 +67,7 @@ All API keys in this repository are placeholders (`YOUR_VIRUSTOTAL_API_KEY`, `YO
 
 ## Skills demonstrated
 
-SIEM/XDR (Wazuh), File Integrity Monitoring, threat intelligence integration (VirusTotal, AbuseIPDB), active response, Windows and Linux agent management, alert triage in the Wazuh dashboard.
+SIEM/XDR (Wazuh), File Integrity Monitoring, threat intelligence integration (VirusTotal, AbuseIPDB), active response (file removal, firewall drop), log collection, Windows and Linux agent management, alert triage in the Wazuh dashboard.
 
 ---
 Author: Afgan Ibrahimov · [LinkedIn](https://www.linkedin.com/in/afganibrahimov)
